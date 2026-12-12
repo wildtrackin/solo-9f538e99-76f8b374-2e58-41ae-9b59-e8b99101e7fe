@@ -1,0 +1,29 @@
+services:
+  hammer-rig:
+    build:
+      context: .
+    image: hammer-rig:local
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+    # The solver keeps a handful of MiB resident; cap the container well inside
+    # the 16 MiB working-set budget plus runtime overhead so a regression that
+    # starts allocating per request is caught here.
+    mem_limit: 64m
+    cpus: 2.0
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - hammer-service
+        - --healthcheck
+      interval: 5s
+      timeout: 2s
+      retries: 12
+      start_period: 3s

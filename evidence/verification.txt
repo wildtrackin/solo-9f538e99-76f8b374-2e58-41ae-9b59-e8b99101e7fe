@@ -1,0 +1,69 @@
+== build ==
+make: Nothing to be done for 'all'.
+make: 'build/hammer-tests' is up to date.
+
+== solver unit + cross-validation tests ==
+all solver tests passed
+
+== independent Python reference check (no shared code) ==
+scenario 1 (both 1.0 m/s):  0.904842, -0.801372  (expect 0.9048, -0.8014)
+scenario 2 (last 1.5 m/s):  1.357263, -1.087671  (expect 1.3573, -1.0877)
+reference values: match
+
+== resolution bench (coarse 256 / fine 2048 / reference 8192) ==
+bench: coarse=256 fine=2048 reference=8192 cases=41
+  worst_coarse_abs_err=1.971e-06  worst_fine_abs_err=5.289e-11  fine_within_1e-3=yes  peak_rss_kib=3740  mem_within_16MiB=yes  miss_flags_agree=yes
+
+-- bench gate (machine readable summary) --
+{
+  "coarse": 256,
+  "fine": 2048,
+  "reference": 8192,
+  "cases": 41,
+  "worst_coarse_abs_err": 1.9710484606694223e-06,
+  "worst_fine_abs_err": 5.2887361157161195e-11,
+  "fine_within_1e-3": true,
+  "peak_rss_kib": 3800,
+  "mem_within_16MiB": true,
+  "miss_flags_agree": true
+}
+
+== end-to-end acceptance (API semantics, reject/keep, readback) ==
+concurrency ok: 192 requests, sequences 7..198, 130 adopted, final revision 134
+ok: submit period-202 score returns 200
+ok: clean score is adopted
+ok: clean score reports no miss
+ok: strike 0 contact velocity is 0.9048 (got 0.904842)
+ok: strike 1 contact velocity is -0.8014 (got -0.801372)
+ok: GET /score returns 200
+ok: readback returns the current score
+ok: readback revision matches
+ok: submitting the 1.5 m/s last hammer returns 200
+ok: score with a miss is rejected
+ok: candidate reports exactly one miss
+ok: missed-strike velocity is 1.3573 (got 1.357263)
+ok: last-strike velocity is -1.0877 (got -1.087671)
+ok: strike 0 is flagged as missing
+ok: strike 1 connects
+ok: the original score is kept
+ok: revision does not advance on rejection
+ok: PATCH last-hammer speed returns 200
+ok: PATCH that would miss is rejected
+ok: PATCH to a safe speed is adopted
+ok: adopted speed change is visible in the readback
+ok: rejects period < 100 with 400
+ok: rejects period > 500 with 400
+ok: rejects empty strike list with 400
+ok: rejects speed < 0.1 with 400
+ok: rejects speed > 2 with 400
+ok: rejects time == period with 400
+ok: rejects duplicate strike times with 400
+ok: rejects fractional time with 400
+ok: rejects 9 strikes with 400
+ok: concurrent replies admit a serial order and match the final score
+acceptance: all checks passed
+
+== service resident memory ==
+VmHWM:	    3988 kB
+VmRSS:	    3988 kB
+
